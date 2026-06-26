@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "ScamShield Pro — AI Fraud Guardian",
+  "version": "4.0.0",
+  "description": "AI-powered scam detection for Gmail/Outlook. Claude Sonnet 4.5 analyzes emails in real-time. WHOIS + SSL + DNS link verification. OpenStreetMap address verification. Detects fake internships, loans, lottery, OTP theft, fake payments, phishing and more.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "tabs",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://outlook.live.com/*",
+    "https://outlook.office.com/*",
+    "https://*.openstreetmap.org/*",
+    "https://fake-mail-detector.preview.emergentagent.com/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.office.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*.png", "*.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

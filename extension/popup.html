@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ScamShield Pro v4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080b14;
+  --surface: #0e1323;
+  --surface2: #151c30;
+  --border: rgba(255,255,255,.07);
+  --text: #e8edf5;
+  --muted: #5a6685;
+  --green: #22c55e;
+  --yellow: #eab308;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --accent: #6366f1;
+  --accent2: #818cf8;
+}
+
+body {
+  width: 360px;
+  min-height: 520px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  overflow-x: hidden;
+}
+
+/* ── Header ── */
+.header {
+  padding: 18px 20px 14px;
+  background: linear-gradient(135deg, #0d0f20 0%, #0f1628 60%, #0d1520 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,.25), transparent 70%);
+  pointer-events: none;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -20px; left: 20px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34,197,94,.12), transparent 70%);
+  pointer-events: none;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.logo-group { display: flex; align-items: center; gap: 11px; }
+
+.logo-shield {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 50%, #3b82f6 100%);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 20px rgba(99,102,241,.4), 0 0 0 1px rgba(255,255,255,.1);
+  flex-shrink: 0;
+}
+
+.logo-text h1 {
+  font-size: 15px; font-weight: 900; letter-spacing: -.2px;
+  background: linear-gradient(90deg, #a5b4fc, #60a5fa, #a5b4fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-text p { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.v-badge {
+  font-size: 9px; font-weight: 800;
+  background: linear-gradient(135deg, rgba(99,102,241,.3), rgba(59,130,246,.2));
+  color: var(--accent2);
+  border: 1px solid rgba(99,102,241,.35);
+  padding: 2px 8px; border-radius: 10px;
+  margin-top: 3px; display: inline-block; letter-spacing: .3px;
+}
+
+/* Toggle */
+.toggle-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.toggle-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; }
+.toggle { position: relative; width: 46px; height: 25px; }
+.toggle input { display: none; }
+.toggle-slider {
+  position: absolute; inset: 0; background: #1e2a40;
+  border-radius: 25px; cursor: pointer; transition: .3s;
+  border: 1px solid rgba(255,255,255,.1);
+}
+.toggle-slider::after {
+  content: ''; position: absolute;
+  left: 3px; top: 3px; width: 17px; height: 17px;
+  background: #fff; border-radius: 50%; transition: .3s;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+.toggle input:checked + .toggle-slider {
+  background: linear-gradient(135deg, #6366f1, #3b82f6);
+  border-color: rgba(99,102,241,.5);
+}
+.toggle input:checked + .toggle-slider::after { transform: translateX(21px); }
+
+/* Status bar */
+.status-bar {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 12px; padding: 8px 12px;
+  background: rgba(255,255,255,.04);
+  border-radius: 9px; border: 1px solid var(--border);
+  position: relative; z-index: 1;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green); flex-shrink: 0;
+  animation: pulse 2s infinite;
+}
+.status-dot.off { background: var(--muted); animation: none; }
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.4) }
+  50%      { box-shadow: 0 0 0 6px rgba(34,197,94,.0) }
+}
+.status-text { font-size: 11px; color: var(--muted); }
+.status-text strong { color: var(--text); }
+
+/* AI Pill */
+.ai-pill {
+  font-size: 9px; font-weight: 800;
+  padding: 2px 8px; border-radius: 10px;
+  margin-left: auto; letter-spacing: .5px;
+  background: rgba(99,102,241,.15); color: var(--accent2);
+  border: 1px solid rgba(99,102,241,.35);
+}
+.ai-pill.off { background: rgba(250,204,21,.12); color: #eab308; border-color: rgba(234,179,8,.35); }
+.ai-pill.on { background: rgba(34,197,94,.15); color: #22c55e; border-color: rgba(34,197,94,.35); }
+
+
+/* ── Stats Grid ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 6px;
+  padding: 12px 16px 8px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 6px;
+  text-align: center;
+  transition: all .2s;
+  cursor: default;
+}
+.stat-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.12); }
+.stat-num { font-size: 20px; font-weight: 900; line-height: 1; }
+.stat-lbl { font-size: 8px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
+.stat-card.s-green .stat-num  { color: var(--green); }
+.stat-card.s-yellow .stat-num { color: var(--yellow); }
+.stat-card.s-orange .stat-num { color: var(--orange); }
+.stat-card.s-red .stat-num    { color: var(--red); }
+
+/* ── Risk Legend ── */
+.legend {
+  margin: 0 16px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  overflow: hidden;
+}
+.legend-title {
+  padding: 8px 12px;
+  font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+}
+.legend-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 12px; border-bottom: 1px solid var(--border);
+  transition: background .15s;
+}
+.legend-row:last-child { border-bottom: none; }
+.legend-row:hover { background: rgba(255,255,255,.03); }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend-name { font-weight: 700; flex: 1; font-size: 11px; }
+.legend-range { font-size: 10px; color: var(--muted); }
+.legend-score { font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 700; }
+
+/* ── Features ── */
+.features {
+  margin: 0 16px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px; overflow: hidden;
+}
+.features-title {
+  padding: 8px 12px;
+  font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+}
+.feature-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 12px; border-bottom: 1px solid var(--border);
+  font-size: 11px; transition: background .15s;
+}
+.feature-item:last-child { border-bottom: none; }
+.feature-item:hover { background: rgba(255,255,255,.03); }
+.feature-icon { font-size: 15px; flex-shrink: 0; width: 22px; text-align: center; }
+.feature-name { font-weight: 700; color: var(--text); }
+.feature-desc { font-size: 9px; color: var(--muted); margin-top: 1px; }
+.feature-badge {
+  font-size: 8px; font-weight: 800; margin-left: auto; flex-shrink: 0;
+  padding: 1px 6px; border-radius: 8px;
+}
+.feature-badge.new { background: rgba(34,197,94,.15); color: #22c55e; border: 1px solid rgba(34,197,94,.3); }
+.feature-badge.hot { background: rgba(239,68,68,.15); color: #ef4444; border: 1px solid rgba(239,68,68,.3); }
+
+/* ── Actions ── */
+.actions { padding: 10px 16px; display: flex; gap: 8px; }
+.btn {
+  flex: 1; padding: 9px; border: none; border-radius: 9px;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 800;
+  cursor: pointer; transition: all .2s; letter-spacing: .3px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1, #4f46e5, #3b82f6);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(99,102,241,.35);
+}
+.btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,.45); }
+.btn-ghost {
+  background: var(--surface); color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,.15); background: var(--surface2); }
+
+/* ── Footer ── */
+.footer {
+  padding: 8px 16px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-text { font-size: 10px; color: var(--muted); }
+.version-tag {
+  font-size: 9px; color: var(--muted); background: var(--surface2);
+  padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border);
+  font-weight: 700;
+}
+
+/* ── Overlay ── */
+.disabled-overlay {
+  display: none; position: absolute; inset: 0;
+  background: rgba(0,0,0,.65); backdrop-filter: blur(4px);
+  z-index: 10; align-items: center; justify-content: center;
+  flex-direction: column; gap: 10px;
+  color: var(--muted); font-size: 13px;
+}
+.disabled-overlay.show { display: flex; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 14px; left: 50%;
+  transform: translateX(-50%) translateY(40px);
+  background: var(--surface2); color: var(--text);
+  padding: 9px 18px; border-radius: 10px; font-size: 11px; font-weight: 600;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  transition: transform .3s cubic-bezier(.22,1,.36,1);
+  white-space: nowrap; pointer-events: none; z-index: 100;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── Scan Animation ── */
+@keyframes scan-line {
+  from { transform: scaleX(0) }
+  to   { transform: scaleX(1) }
+}
+.scanning-bar {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #6366f1, #3b82f6, transparent);
+  animation: scan-line 1.5s ease infinite alternate;
+  transform-origin: left;
+}
+
+/* ── Section Divider ── */
+.section-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0 16px;
+}
+</style>
+</head>
+<body>
+<div style="position:relative">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-row">
+      <div class="logo-group">
+        <div class="logo-shield">🛡️</div>
+        <div class="logo-text">
+          <h1>ScamShield Pro</h1>
+          <p>AI Fraud Guardian</p>
+          <span class="v-badge">v4.0 — Claude Sonnet 4.5</span>
+        </div>
+      </div>
+      <div class="toggle-wrap">
+        <span class="toggle-label">Active</span>
+        <label class="toggle">
+          <input type="checkbox" id="enableToggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-text" id="statusText">
+        <strong>ScamShield active</strong> — real-time fraud monitoring
+      </span>
+      <span class="ai-pill" id="aiPill">AI</span>
+    </div>
+    <div class="scanning-bar" id="scanBar" style="margin-top:8px;display:none;"></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card s-green">
+      <div class="stat-num" id="statScanned">0</div>
+      <div class="stat-lbl">Scanned</div>
+    </div>
+    <div class="stat-card s-green">
+      <div class="stat-num" id="statSafe">–</div>
+      <div class="stat-lbl">Safe</div>
+    </div>
+    <div class="stat-card s-orange">
+      <div class="stat-num" id="statSuspicious">0</div>
+      <div class="stat-lbl">Suspic.</div>
+    </div>
+    <div class="stat-card s-red">
+      <div class="stat-num" id="statBlocked">0</div>
+      <div class="stat-lbl">High Risk</div>
+    </div>
+  </div>
+
+  <!-- Color Legend -->
+  <div class="legend">
+    <div class="legend-title">🎨 Risk Classification</div>
+    <div class="legend-row">
+      <div class="legend-dot" style="background:#22c55e"></div>
+      <span class="legend-name">✅ Safe</span>
+      <span class="legend-range">Score 0–25</span>
+      <span class="legend-score" style="background:rgba(34,197,94,.15);color:#22c55e;">No threats</span>
+    </div>
+    <div class="legend-row">
+      <div class="legend-dot" style="background:#eab308"></div>
+      <span class="legend-name">🟡 Caution</span>
+      <span class="legend-range">Score 26–49</span>
+      <span class="legend-score" style="background:rgba(234,179,8,.15);color:#eab308;">Review email</span>
+    </div>
+    <div class="legend-row">
+      <div class="legend-dot" style="background:#f59e0b"></div>
+      <span class="legend-name">⚠️ Suspicious</span>
+      <span class="legend-range">Score 50–74</span>
+      <span class="legend-score" style="background:rgba(245,158,11,.15);color:#f59e0b;">Be careful</span>
+    </div>
+    <div class="legend-row">
+      <div class="legend-dot" style="background:#ef4444"></div>
+      <span class="legend-name">🛑 High Risk</span>
+      <span class="legend-range">Score 75–100</span>
+      <span class="legend-score" style="background:rgba(239,68,68,.15);color:#ef4444;">Likely scam</span>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="features">
+    <div class="features-title">⚡ Detection Capabilities</div>
+    <div class="feature-item">
+      <span class="feature-icon">🎨</span>
+      <div><div class="feature-name">4-Level Color Coding</div><div class="feature-desc">Green / Yellow / Orange / Red on every email</div></div>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">🔐</span>
+      <div><div class="feature-name">OTP / PIN Detection</div><div class="feature-desc">Flags requests for OTPs, PINs, CVVs instantly</div></div>
+      <span class="feature-badge hot">HOT</span>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">📱</span>
+      <div><div class="feature-name">Phone Pattern Analysis</div><div class="feature-desc">Detects suspicious call-now & WhatsApp tactics</div></div>
+      <span class="feature-badge new">NEW</span>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">🔗</span>
+      <div><div class="feature-name">Clone Site Detection</div><div class="feature-desc">50+ brand typosquat checks</div></div>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">📎</span>
+      <div><div class="feature-name">Attachment Scanner</div><div class="feature-desc">Macro, double-extension, malware checks</div></div>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">🏛️</span>
+      <div><div class="feature-name">14 Scam Categories</div><div class="feature-desc">Job, Loan, KYC, Tax, Investment, Romance…</div></div>
+      <span class="feature-badge new">NEW</span>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">📍</span>
+      <div><div class="feature-name">Address Verification</div><div class="feature-desc">Live Google Maps company lookup</div></div>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">📧</span>
+      <div><div class="feature-name">Sender Identity Check</div><div class="feature-desc">Detects spoofed & impersonated senders</div></div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn btn-primary" id="scanNowBtn">⚡ Scan Now</button>
+    <button class="btn btn-ghost" id="resetBtn">↺ Reset Stats</button>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span class="footer-text">ScamShield Pro — Gmail / Outlook</span>
+    <span class="version-tag">v4.0.0</span>
+  </div>
+
+  <!-- Disabled overlay -->
+  <div class="disabled-overlay" id="disabledOverlay">
+    <span style="font-size:36px">🛡️</span>
+    <div style="font-weight:700;font-size:14px">ScamShield paused</div>
+    <div style="font-size:11px">Toggle the switch to re-enable</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="popup.js"></script>
+</body>
+</html>
